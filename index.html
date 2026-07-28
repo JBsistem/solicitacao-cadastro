@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solicitação de Cadastro</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Solicitação de Cadastro</div>
+      <nav>
+        <a class="active" href="index.html">Solicitação</a>
+        <a href="cadastrador.html">Cadastrador</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h1>Nova solicitação</h1>
+        <p>Preencha os dados abaixo para registrar a solicitação de cadastro.</p>
+
+        <form id="solicitacao-form">
+          <div class="grid">
+            <label>
+              Comprador
+              <input type="text" id="comprador" name="comprador" required />
+            </label>
+
+            <label>
+              Código do fornecedor
+              <input type="text" id="codigoFornecedor" name="codigoFornecedor" required />
+            </label>
+
+            <label>
+              Comissão
+              <select id="comissao" name="comissao" required>
+                <option value="">Selecione</option>
+                <option value="2">2</option>
+                <option value="2.5">2,5</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+
+            <label>
+              Letra
+              <input type="text" id="letra" name="letra" readonly />
+            </label>
+
+            <label>
+              Adicional
+              <input type="text" id="adicional" name="adicional" readonly />
+            </label>
+
+            <label>
+              Margem de lucro atacado
+              <input type="number" id="margemAtacado" name="margemAtacado" step="0.01" required />
+            </label>
+
+            <label>
+              Margem de lucro varejo (opcional)
+              <input type="number" id="margemVarejo" name="margemVarejo" step="0.01" />
+            </label>
+
+            <label>
+              Embalagem de venda
+              <input type="text" id="embalagemVenda" name="embalagemVenda" required />
+            </label>
+
+            <label>
+              Embalagem de compra
+              <input type="text" id="embalagemCompra" name="embalagemCompra" required />
+            </label>
+          </div>
+
+          <label>
+            Empresas a liberar
+            <textarea id="empresasLiberar" name="empresasLiberar" rows="3" placeholder="Empresa A, Empresa B"></textarea>
+          </label>
+
+          <label>
+            Segmentos a liberar
+            <textarea id="segmentosLiberar" name="segmentosLiberar" rows="3" placeholder="Segmento 1, Segmento 2"></textarea>
+          </label>
+
+          <label>
+            Anexar planilha Excel
+            <input type="file" id="planilha" name="planilha" accept=".xlsx,.xls,.csv" />
+          </label>
+
+          <button type="submit">Enviar solicitação</button>
+        </form>
+
+        <p id="form-message" class="message" role="status"></p>
+      </section>
+    </main>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
