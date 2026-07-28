@@ -106,6 +106,53 @@ async function deleteSolicitacao(id) {
   }
 }
 
+async function sendNotificationEmail(payload, attachmentInfo = {}) {
+  const bodyLines = [
+    'Olá,',
+    '',
+    'Foi recebida uma nova solicitação de cadastro.',
+    '',
+    'Dados da solicitação:',
+    `- Comprador: ${payload.comprador || '-'}`,
+    `- Código do fornecedor: ${payload.codigoFornecedor || '-'}`,
+    `- Comissão: ${payload.comissao ?? '-'}`,
+    `- Letra: ${payload.letra || '-'}`,
+    `- Adicional: ${payload.adicional || '-'}`,
+    `- Margem de lucro atacado: ${payload.margemAtacado ?? '-'}`,
+    `- Margem de lucro varejo: ${payload.margemVarejo ?? '-'}`,
+    `- Embalagem de venda: ${payload.embalagemVenda || '-'}`,
+    `- Embalagem de compra: ${payload.embalagemCompra || '-'}`,
+    `- Empresas a liberar: ${(payload.empresasLiberar || []).join(', ') || '-'}`,
+    `- Segmentos a liberar: ${(payload.segmentosLiberar || []).join(', ') || '-'}`,
+    attachmentInfo.fileName ? `- Planilha anexada: ${attachmentInfo.fileName}` : '- Planilha anexada: Nenhuma',
+    '',
+    'A solicitação já foi registrada no sistema.',
+  ];
+
+  const formData = new URLSearchParams();
+  formData.append('_subject', 'Novo cadastro para realizar');
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('name', payload.comprador || 'Nova solicitação');
+  formData.append('message', bodyLines.join('\n'));
+
+  const response = await fetch('https://formsubmit.co/ajax/juan.barboza@grupovaldirsaraiva.com.br', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+    },
+    body: formData.toString(),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Falha ao enviar e-mail: ${response.status} ${errorText}`);
+  }
+
+  return true;
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
 
@@ -158,6 +205,13 @@ if (!payload.comprador || !payload.codigoFornecedor || !payload.comissao) {
 
     const docRef = await addDoc(collection(db, 'solicitacoes'), item);
     console.log('Solicitação salva no Firestore com ID:', docRef.id);
+
+    try {
+      await sendNotificationEmail(payload, attachmentInfo);
+      console.log('E-mail de notificação enviado com sucesso.');
+    } catch (emailError) {
+      console.error('Erro ao enviar e-mail de notificação:', emailError);
+    }
 
     form.reset();
     message.textContent = 'Solicitação enviada com sucesso!';
